@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>Reliability Scanner 5060</title>
+<style>body{font-family:Arial;background:#111;color:#eee;margin:0}.wrap{padding:16px}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.card{background:#1c1c1c;padding:10px;border-radius:8px}input{width:100%;background:#2b2b2b;color:#fff;border:1px solid #444;padding:6px}button{padding:8px 12px;background:#2e7d32;color:#fff;border:0;border-radius:6px}.mono{font-family:monospace;white-space:pre-wrap;max-height:320px;overflow:auto}</style>
+</head><body><div class="wrap">
+<h2>ReliabilityScanner_5060（生命周期状态机）</h2>
+<div class="grid" id="settings"></div><p><button onclick="save()">保存参数</button></p>
+<div class="card"><h3>账户与指标</h3><div id="acct" class="mono"></div></div>
+<div class="card"><h3>当前持仓</h3><div id="pos" class="mono"></div></div>
+<div class="card"><h3>最近信号（含生命周期）</h3><div id="sig" class="mono"></div></div>
+</div>
+<script>
+const KEYS=['ENTRY_THRESHOLD','MIN_CONFIDENCE','SL_ATR','TP_ATR','TRAIL_ATR','EARLY_FAIL_MIN','EARLY_FAIL_ATR','TIME_STOP_HOURS','MAX_SINGLE_PCT','MAX_TOTAL_MARGIN_PCT','MAX_POSITIONS','BREAKEVEN_R','PARTIAL_TAKE_R','PARTIAL_CLOSE_PCT','DECAY_LOOKBACK','DECAY_VELOCITY_DROP','SCAN_INTERVAL_SEC'];
+let S={};
+async function load(){const r=await fetch('/api/state');const d=await r.json();S=d.settings;const c=document.getElementById('settings');c.innerHTML='';KEYS.forEach(k=>{c.innerHTML+=`<div class=card><div>${k}</div><input id='k_${k}' value='${S[k] ?? ''}'></div>`});document.getElementById('acct').textContent=JSON.stringify({balance:d.account.balance,equity:d.account.equity,peak_equity:d.account.peak_equity,metrics:d.account.metrics,trades:(d.account.trades||[]).slice(-5)},null,2);document.getElementById('pos').textContent=JSON.stringify(d.account.positions||{},null,2);const sig={};Object.entries(d.signals||{}).forEach(([k,v])=>sig[k]=Array.isArray(v)?v.slice(-10):v);document.getElementById('sig').textContent=JSON.stringify(sig,null,2);} 
+async function save(){const p={};KEYS.forEach(k=>{const el=document.getElementById('k_'+k);if(el){const v=Number(el.value);p[k]=Number.isNaN(v)?el.value:v;}});await fetch('/api/settings',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(p)});await load();alert('saved');}
+load();setInterval(load,10000);
+</script></body></html>
