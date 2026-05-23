@@ -1,0 +1,15 @@
+{
+  "balance": 1000.0,
+  "peak_equity": 1000.0,
+  "equity": 1000.0,
+  "positions": {},
+  "trades": [],
+  "metrics": {
+    "win_rate": 0.0,
+    "profit_factor": 0.0,
+    "max_drawdown_pct": 0.0,
+    "avg_r": 0.0,
+    "expectancy": 0.0,
+    "loss_streak": 0
+  }
+}
