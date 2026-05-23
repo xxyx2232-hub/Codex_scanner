@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>Reliability Scanner 5060</title>
+<style>body{font-family:Arial;background:#111;color:#eee;margin:0} .wrap{padding:16px} .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px} .card{background:#1c1c1c;padding:10px;border-radius:8px} input{width:100%;background:#2b2b2b;color:#fff;border:1px solid #444;padding:6px} button{padding:8px 12px;background:#2e7d32;color:#fff;border:0;border-radius:6px}.mono{font-family:monospace;white-space:pre-wrap}</style>
+</head><body><div class="wrap">
+<h2>ReliabilityScanner_5060（生命周期交易管理）</h2>
+<div class="grid" id="settings"></div><p><button onclick="save()">保存参数</button></p>
+<div class="card"><h3>账户</h3><div id="acct" class="mono"></div></div>
+<div class="card"><h3>策略模块说明</h3><ul><li>信号层：EMA + Breakout + RSI + ATR + OBV/Volume质量检查</li><li>开仓层：置信度阈值、最大总仓位、单币仓位、同向仓位限制</li><li>生命周期层：Early Validation → Trend Confirmation → Expansion → Decay → Exit</li><li>止盈止损层：ATR硬止损、分段保本、部分止盈、动态追踪止盈、时间止损</li><li>归因层：胜率、盈亏比、利润速度衰减、回吐率、连续亏损统计</li></ul></div>
+<div class="card"><h3>信号历史</h3><div id="sig" class="mono"></div></div>
+</div>
+<script>
+let S={};
+async function load(){const r=await fetch('/api/state');const d=await r.json();S=d.settings;const c=document.getElementById('settings');c.innerHTML='';['ENTRY_THRESHOLD','MIN_CONFIDENCE','SL_ATR','TP_ATR','TRAIL_ATR','EARLY_FAIL_ATR','TIME_STOP_HOURS','MAX_SINGLE_PCT','MAX_TOTAL_MARGIN_PCT','MAX_POSITIONS','BREAKEVEN_R','PARTIAL_TAKE_R','PARTIAL_CLOSE_PCT','DECAY_VELOCITY_DROP'].forEach(k=>{c.innerHTML+=`<div class=card><div>${k}</div><input id='k_${k}' value='${S[k]}'></div>`});document.getElementById('acct').textContent=JSON.stringify(d.account,null,2);document.getElementById('sig').textContent=JSON.stringify(d.signals,null,2);} 
+async function save(){const p={};Object.keys(S).forEach(k=>{const el=document.getElementById('k_'+k);if(el){const v=Number(el.value);p[k]=Number.isNaN(v)?el.value:v;}});await fetch('/api/settings',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(p)});await load();alert('saved');}
+load();setInterval(load,10000);
+</script></body></html>
